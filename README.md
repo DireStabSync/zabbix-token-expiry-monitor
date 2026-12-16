@@ -38,19 +38,31 @@ Zabbix LLD-мониторинг сроков действия различных
 
 ## ⚙️ Требования
 Zabbix Server: 6.0+ (проверено на 6.0)
+
 Docker Engine: 24+ (проверено на 29.1.3)
+
 Docker Compose: v2+
+
 Python: 3.11 (внутри контейнера)
+
 Flask: 3.0.3
+
 Сеть: Zabbix Server должен иметь доступ к http://<IP>:8080/token-json
+
 
 ## 🚀 Быстрый старт
 Скачайте templates/lld_expire.yaml.
+
 Импортируйте в Zabbix: Configuration → Templates → Import.
+
 Создайте узел Token monitoring и привяжите шаблон Token expiry.
+
 Задайте макрос {$TOKEN_URL_JSON} = http://<IP>:8080/token-json.
+
 Подождите пару минут или нажмите «Execute now» на элементе get.token.raw.
+
 Элементы данных и триггеры для токенов появятся автоматически.
+
 
 ## 📚 Publications
 
