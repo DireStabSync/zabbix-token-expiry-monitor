@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Мониторинг токенов</title>
+    <style>
+        :root {
+            --bg-main: #1e1c1a;
+            --bg-panel: #272522;
+            --bg-input: #1a1817;
+            --text-main: #e6e0d4;
+            --text-muted: #9c958a;
+            --border-color: #3d3833;
+            
+            --accent-main: #d4a373;
+            --accent-main-hover: #e0b48a;
+            --accent-green: #7b9e69;
+            --accent-orange: #d08c48;
+            --accent-red: #c25e5e;
+            --accent-blue: #5e81ac;
+            --accent-purple: #b48ead;
+        }
+
+        body { 
+            font-family: 'Georgia', 'Segoe UI', serif;
+            margin: 0; padding: 30px; 
+            background-color: var(--bg-main); 
+            color: var(--text-main); 
+        }
+
+        .container { 
+            max-width: 1100px; margin: 0 auto; 
+            background: var(--bg-panel); 
+            padding: 30px; 
+            border-radius: 12px; 
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+        }
+
+        h1 { font-size: 22px; margin-top: 0; color: #fff; font-weight: normal; letter-spacing: 0.5px; }
+        h3 { font-size: 16px; color: var(--text-muted); font-weight: normal; margin-top: 30px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        th, td { padding: 14px 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        
+        th.sortable { 
+            cursor: pointer; 
+            user-select: none; 
+            font-weight: normal; 
+            color: var(--text-muted); 
+            text-transform: uppercase; 
+            font-size: 11px; 
+            letter-spacing: 1px; 
+            transition: color 0.2s;
+        }
+        th.sortable:hover { color: var(--accent-main); }
+        
+        tr:hover { background-color: rgba(255,255,255,0.02); }
+        
+        .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; margin-top: 5px; font-family: 'Segoe UI', sans-serif; }
+        .status-ok { background: rgba(123, 158, 105, 0.15); color: var(--accent-green); border: 1px solid rgba(123, 158, 105, 0.3); }
+        .status-soon { background: rgba(208, 140, 72, 0.15); color: var(--accent-orange); border: 1px solid rgba(208, 140, 72, 0.3); }
+        .status-expired { background: rgba(194, 94, 94, 0.15); color: var(--accent-red); border: 1px solid rgba(194, 94, 94, 0.3); }
+
+        .type-badge { padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; display: inline-block; font-family: 'Segoe UI', sans-serif; letter-spacing: 0.5px; text-transform: uppercase;}
+        .type-token { background: rgba(94, 129, 172, 0.15); color: #8faed6; border: 1px solid rgba(94, 129, 172, 0.3); }
+        .type-certificate { background: rgba(180, 142, 173, 0.15); color: #d4b5d0; border: 1px solid rgba(180, 142, 173, 0.3); }
+
+        .form-group { margin-bottom: 16px; display: flex; align-items: flex-start; font-family: 'Segoe UI', sans-serif; }
+        label { width: 120px; font-weight: 500; color: var(--text-muted); padding-top: 10px; font-size: 14px;}
+        input, select, textarea { 
+            flex: 1; max-width: 400px; padding: 12px; 
+            background: var(--bg-input); color: var(--text-main);
+            border: 1px solid var(--border-color); 
+            border-radius: 6px; font-family: 'Segoe UI', sans-serif; font-size: 14px;
+            transition: all 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { 
+            outline: none; 
+            border-color: var(--accent-main); 
+            box-shadow: 0 0 0 2px rgba(212, 163, 115, 0.2);
+        }
+        
+        button { 
+            padding: 10px 18px; border: none; border-radius: 6px; 
+            font-weight: 600; cursor: pointer; font-size: 14px; 
+            transition: all 0.2s; font-family: 'Segoe UI', sans-serif;
+        }
+        .btn-add { background: var(--border-color); color: var(--text-main); }
+        .btn-add:hover { background: #4a443e; }
+        .btn-save { background: var(--accent-main); color: #1e1c1a; margin-left: 10px; }
+        .btn-save:hover { background: var(--accent-main-hover); box-shadow: 0 0 10px rgba(212, 163, 115, 0.4); }
+        
+        .btn-edit { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 12px; font-size: 12px; margin-right: 5px;}
+        .btn-edit:hover { background: var(--border-color); color: #fff;}
+        .btn-delete { background: transparent; border: 1px solid rgba(194, 94, 94, 0.3); color: var(--accent-red); padding: 6px 12px; font-size: 12px;}
+        .btn-delete:hover { background: rgba(194, 94, 94, 0.15); color: #ff8a8a; border-color: var(--accent-red);}
+
+        .status { margin-top: 20px; font-weight: 600; font-size: 14px; font-family: 'Segoe UI', sans-serif; }
+        .muted { color: var(--text-muted); font-size: 13px; }
+        code { background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; color: var(--accent-orange); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛡️ Мониторинг токенов и сертификатов</h1>
+    <div class="muted" style="margin-bottom: 25px;">Источник данных: <code>tokens.json</code></div>
+
+    <table>
+        <thead>
+            <tr>
+                <th class="sortable" onclick="sortTable('name')">Имя ⇅</th>
+                <th class="sortable" onclick="sortTable('type')">Тип ⇅</th>
+                <th class="sortable" onclick="sortTable('expires_at')">Срок действия ⇅</th>
+                <th>Описание</th>
+                <th style="text-align: right;">Действия</th>
+            </tr>
+        </thead>
+        <tbody id="table-body">
+            <tr><td colspan="5" class="muted" style="text-align: center;">Загрузка данных...</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Добавить / Изменить</h3>
+    
+    <div class="form-group">
+        <label>Имя:</label>
+        <input type="text" id="name" placeholder="Например: token_gitlab">
+    </div>
+    <div class="form-group">
+        <label>Тип:</label>
+        <select id="type">
+            <option value="token">Токен</option>
+            <option value="certificate">Сертификат</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Истекает:</label>
+        <input type="date" id="expires_at">
+    </div>
+    <div class="form-group">
+        <label>Описание:</label>
+        <textarea id="description" rows="2" placeholder="Где используется..."></textarea>
+    </div>
+    
+    <div style="margin-top: 25px; margin-left: 120px;">
+        <button id="btn-submit" class="btn-add" onclick="saveEntry()">Добавить</button>
+        <button class="btn-save" onclick="saveToServer()">💾 Сохранить на сервер</button>
+    </div>
+
+    <div class="status" id="status"></div>
+</div>
+
+<script>
+    let entries = [];
+    let editingIndex = -1;
+    let sortDirection = 1; 
+    let currentSortField = '';
+    let lastSavedJson = '';
+
+    function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    async function loadData() {
+        const statusEl = document.getElementById('status');
+        try {
+            const res = await fetch('/token-json');
+            
+            if (res.status === 404) {
+                entries = [];
+                lastSavedJson = JSON.stringify(entries);
+                renderTable();
+                statusEl.style.color = 'var(--accent-orange)';
+                statusEl.textContent = 'Файл tokens.json не найден. Добавьте первую запись и нажмите "Сохранить на сервер".';
+                return;
+            }
+            
+            if (!res.ok) throw new Error('Код ' + res.status);
+            
+            entries = await res.json();
+            lastSavedJson = JSON.stringify(entries);
+            renderTable();
+            statusEl.style.color = 'var(--accent-green)';
+            statusEl.textContent = 'Данные загружены. Записей: ' + entries.length;
+            
+        } catch (e) {
+            statusEl.style.color = 'var(--accent-red)';
+            statusEl.textContent = 'Ошибка чтения файла: ' + e.message;
+        }
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('table-body');
+        tbody.innerHTML = '';
+        
+        if (entries.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="muted" style="text-align: center;">Список пуст. Добавьте первый токен.</td></tr>';
+            return;
+        }
+
+        const now = new Date();
+
+        entries.forEach((entry, index) => {
+            const expDate = new Date(entry.expires_at + 'T00:00:00');
+            const daysLeft = Math.ceil((expDate - now) / (1000 * 60 * 60 * 24));
+            
+            let badgeHtml = '';
+            if (daysLeft < 0) {
+                badgeHtml = `<span class="status-badge status-expired">ПРОСРОЧЕН</span>`;
+            } else if (daysLeft <= 14) {
+                badgeHtml = `<span class="status-badge status-soon">Осталось ${daysLeft} дн.</span>`;
+            } else {
+                badgeHtml = `<span class="status-badge status-ok">В норме (${daysLeft} дн.)</span>`;
+            }
+
+            const isCert = entry.type === 'certificate';
+            const typeClass = isCert ? 'type-certificate' : 'type-token';
+            const typeText = isCert ? 'Сертификат' : 'Токен';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="font-weight: 600; color: #fff;">${esc(entry.name)}</td>
+                <td><span class="type-badge ${typeClass}">${typeText}</span></td>
+                <td>${esc(entry.expires_at)} <br> ${badgeHtml}</td>
+                <td class="muted">${esc(entry.description || '')}</td>
+                <td style="text-align: right;">
+                    <button class="btn-edit" onclick="editEntry(${index})">✏️ Изменить</button>
+                    <button class="btn-delete" onclick="deleteEntry(${index})">🗑️ Удалить</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function sortTable(field) {
+        if (currentSortField !== field) {
+            currentSortField = field;
+            sortDirection = 1;
+        } else {
+            sortDirection = sortDirection === 1 ? -1 : 1;
+        }
+
+        entries.sort((a, b) => {
+            let valA = a[field] || '';
+            let valB = b[field] || '';
+
+            if (field === 'expires_at') {
+                valA = new Date(valA + 'T00:00:00').getTime() || 0;
+                valB = new Date(valB + 'T00:00:00').getTime() || 0;
+            } else if (field === 'type') {
+                valA = valA.toLowerCase();
+                valB = valB.toLowerCase();
+            } else {
+                valA = String(valA).toLowerCase();
+                valB = String(valB).toLowerCase();
+            }
+
+            if (valA < valB) return -1 * sortDirection;
+            if (valA > valB) return 1 * sortDirection;
+            return 0;
+        });
+
+        editingIndex = -1;
+        clearForm();
+        document.getElementById('btn-submit').textContent = 'Добавить';
+        renderTable();
+    }
+
+    function saveEntry() {
+        const name = document.getElementById('name').value.trim();
+        const type = document.getElementById('type').value;
+        const expires_at = document.getElementById('expires_at').value;
+        const description = document.getElementById('description').value.trim();
+
+        if (!name || !expires_at) {
+            alert('Заполните Имя и Дату!');
+            return;
+        }
+
+        const newObj = { name, type, expires_at, description };
+
+        const dup = entries.some((e, i) => i !== editingIndex && e.name === name);
+        if (dup) {
+            alert('Такое имя уже есть! Нажмите "Изменить" в таблице.');
+            return;
+        }
+
+        if (editingIndex >= 0) {
+            entries[editingIndex] = newObj;
+            editingIndex = -1;
+            document.getElementById('btn-submit').textContent = 'Добавить';
+        } else {
+            entries.push(newObj);
+        }
+
+        renderTable();
+        clearForm();
+        document.getElementById('status').style.color = 'var(--accent-orange)';
+        document.getElementById('status').textContent = 'Изменения в памяти. Не забудьте нажать "Сохранить на сервер"!';
+    }
+
+    function deleteEntry(index) {
+        const entryName = entries[index].name;
+        if (confirm(`Вы уверены, что хотите удалить "${entryName}"?`)) {
+            entries.splice(index, 1);
+            
+            if (editingIndex === index) {
+                editingIndex = -1;
+                clearForm();
+                document.getElementById('btn-submit').textContent = 'Добавить';
+            } else if (editingIndex > index) {
+                editingIndex--;
+            }
+
+            renderTable();
+
+            document.getElementById('status').style.color = 'var(--accent-orange)';
+            document.getElementById('status').textContent = 'Запись удалена. Не забудьте нажать "Сохранить на сервер"!';
+        }
+    }
+
+    function editEntry(index) {
+        const e = entries[index];
+        document.getElementById('name').value = e.name;
+        document.getElementById('type').value = e.type || 'token';
+        document.getElementById('expires_at').value = e.expires_at;
+        document.getElementById('description').value = e.description || '';
+        
+        editingIndex = index;
+        document.getElementById('btn-submit').textContent = 'Обновить';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function clearForm() {
+        document.getElementById('name').value = '';
+        document.getElementById('type').value = 'token';
+        document.getElementById('expires_at').value = '';
+        document.getElementById('description').value = '';
+    }
+
+    async function saveToServer() {
+        const statusEl = document.getElementById('status');
+        const current = JSON.stringify(entries);
+
+        if (current === lastSavedJson) {
+            statusEl.style.color = 'var(--text-muted)';
+            statusEl.textContent = 'Изменений нет — сохранять нечего.';
+            return;
+        }
+
+        statusEl.style.color = 'var(--text-muted)';
+        statusEl.textContent = 'Сохранение...';
+        
+        try {
+            const res = await fetch('/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(entries, null, 2)
+            });
+
+            if (res.ok) {
+                lastSavedJson = current;
+                statusEl.style.color = 'var(--accent-green)';
+                statusEl.textContent = '✅ Успешно сохранено на сервер!';
+            } else {
+                statusEl.style.color = 'var(--accent-red)';
+                statusEl.textContent = '❌ Ошибка сохранения. Код: ' + res.status;
+            }
+        } catch (e) {
+            statusEl.style.color = 'var(--accent-red)';
+            statusEl.textContent = '❌ Ошибка сети: ' + e.message;
+        }
+    }
+
+    loadData();
+</script>
+
+</body>
+</html>
