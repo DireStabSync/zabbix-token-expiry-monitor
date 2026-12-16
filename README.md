@@ -31,6 +31,8 @@ Zabbix LLD-мониторинг сроков действия различных
 ![](images/6.png)
 *Веб-форма и успешная сборка/запуск.*
 
+---
+
 ![](images/7.png)
 *End-to-end: Flask отдаёт /token-json, контейнер запущен, а data/tokens.json лежит в Volume.*
 
