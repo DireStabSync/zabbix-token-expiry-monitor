@@ -1,0 +1,115 @@
+zabbix_export:
+  version: '6.0'
+  groups:
+    -
+      uuid: ce9b90be394e4331a932d6065fb5e77d
+      name: Templates
+  templates:
+    -
+      uuid: f20b59a17c6441dbb54ce1affad97535
+      template: 'Token expiry'
+      name: 'Token expiry'
+      description: |
+        ======================
+        ===== Token expiry ======
+        ======================
+        
+        Шаблон мониторинга сроков действия токенов и сертификатов. 
+        На вход подается JSON который является мастер итемом для зависимого LLD.
+        LLD формирует {#TOKEN.NAME}, {#TOKEN.DESCRIPTION} и {#TOKEN.EXPIRES}.
+      groups:
+        -
+          name: Templates
+      items:
+        -
+          uuid: 06020eb19305499c8defe41bf142b27b
+          name: 'Получаем raw json'
+          type: HTTP_AGENT
+          key: get.token.raw
+          delay: 1h
+          history: 1h
+          trends: '0'
+          value_type: TEXT
+          url: '{$TOKEN_URL_JSON}'
+      discovery_rules:
+        -
+          uuid: 00e3a970d1c14107a38ed94867f9e631
+          name: 'Обнаружение токенов'
+          type: DEPENDENT
+          key: token.discovery
+          delay: '0'
+          lifetime: 7d
+          item_prototypes:
+            -
+              uuid: e22451c489d547329865690b4b3786da
+              name: 'Срок действия: {#TOKEN.NAME}'
+              type: DEPENDENT
+              key: 'token.expires[{#TOKEN.NAME}]'
+              delay: '0'
+              history: 1d
+              description: |
+                Имя - {#TOKEN.NAME}
+                Время - {#TOKEN.EXPIRES}
+                Описание - {#TOKEN.DESCRIPTION}
+              preprocessing:
+                -
+                  type: JAVASCRIPT
+                  parameters:
+                    - |
+                      // Вход:  ISO-строка из макроса {#TOKEN.EXPIRES}, например 2026-12-25
+                      // Выход: Unix-время в секундах (целое число), например 1798150800
+                      return Math.floor(new Date("{#TOKEN.EXPIRES}").getTime() / 1000);
+              master_item:
+                key: get.token.raw
+              trigger_prototypes:
+                -
+                  uuid: 6e41b8f3458c44708fa741bd2d06d863
+                  expression: 'last(/Token expiry/token.expires[{#TOKEN.NAME}]) - now() < 30*86400'
+                  name: 'Истечение срока действия для «{#TOKEN.NAME}» (<1мес.)'
+                  priority: INFO
+                  description: |
+                    Дата истечения срока действия: {#TOKEN.EXPIRES} (ГГГГММДД)
+                    Описание: {#TOKEN.DESCRIPTION}
+                  manual_close: 'YES'
+                  dependencies:
+                    -
+                      name: 'Истечение срока действия для «{#TOKEN.NAME}» (просрочен)'
+                      expression: 'last(/Token expiry/token.expires[{#TOKEN.NAME}]) < now()'
+                -
+                  uuid: f5df66b1a5ad40d39f8bee4926cbfc94
+                  expression: 'last(/Token expiry/token.expires[{#TOKEN.NAME}]) - now() < 7*86400'
+                  name: 'Истечение срока действия для «{#TOKEN.NAME}» (<7 дней.)'
+                  priority: WARNING
+                  description: |
+                    Дата истечения срока действия: {#TOKEN.EXPIRES} (ГГГГММДД)
+                    Описание: {#TOKEN.DESCRIPTION}
+                  manual_close: 'YES'
+                  dependencies:
+                    -
+                      name: 'Истечение срока действия для «{#TOKEN.NAME}» (просрочен)'
+                      expression: 'last(/Token expiry/token.expires[{#TOKEN.NAME}]) < now()'
+                -
+                  uuid: 4ad0bcac7bef45e0b992142f167b17c5
+                  expression: 'last(/Token expiry/token.expires[{#TOKEN.NAME}]) < now()'
+                  name: 'Истечение срока действия для «{#TOKEN.NAME}» (просрочен)'
+                  priority: HIGH
+                  description: |
+                    Дата истечения срока действия: {#TOKEN.EXPIRES} (ГГГГММДД)
+                    Описание: {#TOKEN.DESCRIPTION}
+                  manual_close: 'YES'
+          master_item:
+            key: get.token.raw
+          lld_macro_paths:
+            -
+              lld_macro: '{#TOKEN.DESCRIPTION}'
+              path: $.description
+            -
+              lld_macro: '{#TOKEN.EXPIRES}'
+              path: $.expires_at
+            -
+              lld_macro: '{#TOKEN.NAME}'
+              path: $.name
+      macros:
+        -
+          macro: '{$TOKEN_URL_JSON}'
+          description: 'URL эндпоинта /token-json сервиса. Пример: http://<IP>:8080/token-json. Используется мастер-итемом get.token.raw.'
