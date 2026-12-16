@@ -37,17 +37,13 @@ Zabbix LLD-мониторинг сроков действия различных
 *End-to-end: Flask отдаёт /token-json, контейнер запущен, а data/tokens.json лежит в Volume.*
 
 ## ⚙️ Требования
-Zabbix Server: 6.0+ (проверено на 6.0)
 
-Docker Engine: 24+ (проверено на 29.1.3)
-
-Docker Compose: v2+
-
-Python: 3.11 (внутри контейнера)
-
-Flask: 3.0.3
-
-Сеть: Zabbix Server должен иметь доступ к http://<IP>:8080/token-json
+*   Zabbix Server: 6.0+ (проверено на 6.0)
+*  Docker Engine: 24+ (проверено на 29.1.3)
+*  Docker Compose: v2+
+*  Python: 3.11 (внутри контейнера)
+*  Flask: 3.0.3
+*  Сеть: Zabbix Server должен иметь доступ к http://<IP>:8080/token-json
 
 
 ## 🚀 Быстрый старт
