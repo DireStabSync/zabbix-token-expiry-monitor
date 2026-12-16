@@ -1,0 +1,9 @@
+services:
+  token-app:
+    build: .
+    image: token-app:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+    restart: always
