@@ -55,7 +55,7 @@ Zabbix LLD-мониторинг сроков действия различных
 
 
 ## 🚀 Быстрый старт
-- Скачайте templates/token_expiry.yaml.
+- Скачайте шаблон [`token_expiry.yaml`](templates/token_expiry.yaml)
 - Импортируйте в Zabbix: Configuration → Templates → Import.
 - Создайте узел Token monitoring и привяжите шаблон Token expiry.
 - Задайте макрос {$TOKEN_URL_JSON} = http://<IP>:8080/token-json.
