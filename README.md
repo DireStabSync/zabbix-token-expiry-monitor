@@ -1,6 +1,6 @@
 # 🛡️ zabbix-token-expiry-monitor
 
-Zabbix LLD-мониторинг сроков действия токенов и SSL-сертификатов. Zero-backend: статическая HTML-форма + Flask + `tokens.json` + Zabbix LLD.
+Zabbix LLD-мониторинг сроков действия различных токенов и SSL-сертификатов. Thin-backend: статическая HTML-форма + Flask + tokens.json + Zabbix LLD.
 
 [![Zabbix](https://img.shields.io/badge/Zabbix-6.0%2B-red)](https://www.zabbix.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -24,12 +24,12 @@ Zabbix LLD-мониторинг сроков действия токенов и 
 ---
 
 ## 🏗️ Архитектура
-
 ![](images/8.png)
-*Веб-форма и успешная сборка/запуск.*
+*Браузер общается с Flask, Flask читает и пишет `tokens.json` в Volume, а Zabbix забирает JSON через HTTP-агент и создаёт элементы и триггеры через LLD*
 
+## 📊 Examples
 ![](images/6.png)
-
+*Веб-форма и успешная сборка/запуск.*
 
 ![](images/7.png)
 *End-to-end: Flask отдаёт /token-json, контейнер запущен, а data/tokens.json лежит в Volume.*
